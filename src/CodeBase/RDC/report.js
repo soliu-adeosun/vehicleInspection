@@ -122,6 +122,7 @@ MainApplication.ReportComponent.retrieveRequest = function () {
             "Mileage",
             "Vehicle",
             "Registration",
+            "LicensePlate",
             "Comment",
             "Status",
             "WeekNumber",
@@ -182,6 +183,7 @@ MainApplication.ReportComponent.exportToExcel = function () {
         // dataString.push($spcontext.stringnifyDate({ value: itemProperties.WkEndKms, includeTime: false }));
         dataString.push(itemProperties.WeekNumber);
         dataString.push(itemProperties.Vehicle);
+        dataString.push(itemProperties.LicensePlate);
         dataString.push(itemProperties.Mileage);
         
         /*

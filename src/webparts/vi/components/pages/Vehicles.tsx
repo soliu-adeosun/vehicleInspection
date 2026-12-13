@@ -42,16 +42,12 @@ export default class Vehicles extends React.Component<{}, {}> {
               <div className="form-group">
                 <label className="form-label" htmlFor="vehicle-registration">
                   Registration
-                  <span className="req" aria-hidden="true">
-                    *
-                  </span>
                 </label>
                 <input
                   className="form-input"
                   type="text"
                   id="vehicle-registration"
                   placeholder="e.g. ABC-123XY"
-                  required
                 />
               </div>
             </div>

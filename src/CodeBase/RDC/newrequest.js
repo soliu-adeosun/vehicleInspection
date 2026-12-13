@@ -53,7 +53,7 @@ function whenNewRequestDependeciesLoaded() {
     window.location.href,
   );
   $("#vehicle-select").html(
-    '<option value="">Select a vehicle</option>' + MainApplication.vehicles.map(v => `<option value="${v.Title}" data-registration="${v.Registeration}" data-licenseplate="${v.LicensePlate}">${v.Title}</option>`
+    '<option value="">Select a vehicle</option>' + MainApplication.vehicles.map(v => `<option value="${v.Title}" data-registration="${v.Registeration}" data-licenseplate="${v.LicensePlate}">${v.Title} - ${v.LicensePlate}</option>`
   ).join(""));
 
   $("#driver-select").html(
@@ -207,7 +207,15 @@ MainApplication.NewRequestComponent.saveDataToList = function () {
     const selectedOption = selectedVehicle.options[selectedVehicle.selectedIndex];
 
     const registration = selectedOption.dataset.registration;
+    const licensePlate = selectedOption.dataset.licenseplate;
+    const vehicleTitle = selectedOption.value;
+
     formData.Registration = registration;
+    formData.LicensePlate = licensePlate;
+    formData.Vehicle = vehicleTitle;
+
+    formData.Title = `${vehicleTitle} - ${licensePlate}`;
+
 
     const inspectionDate = new Date($("#cm-date").val());
 
@@ -248,7 +256,7 @@ MainApplication.NewRequestComponent.proceedToList = function (formData) {
         AppRequest.requestDetails = formData;
         AppRequest.requestDetails.WorkflowRequestID =
           updateObj.WorkflowRequestID;
-        updateObj.Title = updateObj.WorkflowRequestID;
+        // updateObj.Title = updateObj.WorkflowRequestID;
 
         updateObj.Year = $spcontext.serverDate().getFullYear();
 

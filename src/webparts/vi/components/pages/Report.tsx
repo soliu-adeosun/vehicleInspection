@@ -44,8 +44,8 @@ export default class Report extends React.Component<{}, {}> {
                 <th speed-table-data="Vehicle" scope="col">
                   Vehicle 
                 </th>
-                <th speed-table-data="Registration" scope="col">
-                  Registeration 
+                <th speed-table-data="LicensePlate" scope="col">
+                  License Plate 
                 </th>
                 <th speed-table-data="Mileage" scope="col">
                   Mileage 
