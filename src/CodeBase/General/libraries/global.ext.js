@@ -13,9 +13,11 @@ GlobalDefinitionsManager.prototype.extendStages = function () {
 
     this.stageDefinitions.employee = "Employee";
     this.stageDefinitions.hod = "HOD";
-    this.stageDefinitions.hodGroup = configProperties.HOD.setting;
+    // this.stageDefinitions.hodGroup = configProperties.HOD.setting;
     // this.stageDefinitions.otherauditors = "OtherAuditors";
     // this.stageDefinitions.auditees = "Auditees";
+    this.stageDefinitions.lineManager = configPropertiesRoot.LINEMANAGER_VI_FI.setting;
+    this.stageDefinitions.reportAdmin = configPropertiesRoot.REPORTADMIN_VI_FI.setting;
 };
 
 
@@ -42,23 +44,7 @@ GlobalDefinitionsManager.prototype.SetWorkflowRouting = function (customWorkflow
             code: "AA1",
             initiationCode: "AA0",            
             possibleRoutes: [{
-                name: globalDefinitions.stageDefinitions.hod,
-                username: "",
-                condition: true,
-                authenticationType: customWorkflowEngine.stages.user,
-                authenticationValue: null,
-                actionType: "Actor",
-                emails: [],
-                doa: false,
-                flow: globalDefinitions.stageDefinitions.normalflow,
-                users: []
-            }]
-        },
-        {
-            code: "AA2",
-            initiationCode: "AA1",            
-            possibleRoutes: [{
-                name: globalDefinitions.stageDefinitions.management,
+                name: globalDefinitions.stageDefinitions.lineManager,
                 username: "",
                 condition: true,
                 authenticationType: customWorkflowEngine.stages.group,
@@ -70,11 +56,12 @@ GlobalDefinitionsManager.prototype.SetWorkflowRouting = function (customWorkflow
                 users: []
             }]
         },
+
         {
-            code: "AA3",
-            initiationCode: "AA2",            
+            code: "AA30",
+            initiationCode: "AA29",            
             possibleRoutes: [{
-                name: globalDefinitions.stageDefinitions.ceo,
+                name: globalDefinitions.stageDefinitions.reportAdmin,
                 username: "",
                 condition: true,
                 authenticationType: customWorkflowEngine.stages.group,

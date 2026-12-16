@@ -44,7 +44,7 @@ whenApproveRequestDependeciesLoaded = function () {
 
 	$spcontext.filesDictionary = {};
 
-	$spcontext.validationProperties.text.extend["Comment"] = function (field) {
+	$spcontext.validationProperties.text.extend["ApproverComment"] = function (field) {
 		var passed = false;
 		if ((field.trim() !== "" && (AppRequest.actionTaken === globalDefinitions.stageDefinitions.decline || AppRequest.actionTaken === globalDefinitions.stageDefinitions.correction || AppRequest.actionTaken === "Revise")) || AppRequest.actionTaken === globalDefinitions.stageDefinitions.approve)
 			passed = true;
@@ -60,7 +60,7 @@ whenApproveRequestDependeciesLoaded = function () {
 
 MainApplication.ApproveRequestComponent.recoverListData = function () {
 	if (AppRequest.itemId !== null && AppRequest.itemId !== "") {
-		var query = rdcRoot.camlBuilder([
+		var query = viContext.camlBuilder([
 			{
 				rowlimit: 1,
 			},
@@ -80,32 +80,38 @@ MainApplication.ApproveRequestComponent.recoverListData = function () {
 		]);
 
 		var extraProperties = [
-			"ID",
+            "ID",
 			"Title",
 			"WorkflowRequestID",
 			"Current_Approver",
 			"Current_Approver_Code",
 			"Approval_Status",
-			"Created",
+
+			"RequestCreated",
 			"InitiatorEmailAddress",
 			"InitiatorLogin",
 			"Transaction_History",
 			"ReturnForCorrection",
+
 			"Modified",
 			"PendingUserEmail",
 			"PendingUserLogin",
-			"Attachment_Folder",
-			"AttachmentURL",
-			"Author",
-			"ISOClause",
-			"HOD",
-			"EmployeeEmail",
+			"Date",
+			"DriverName",
+			"Mileage",
+			"Vehicle",
+			"Registration",
+			"Comment",
+			"Status",
+			"WeekNumber",
+			"ProcessStatus",
+			"Month",
 			"Year",
-			"RevisionDate",
-			"HODEmail"
-		];
+			"WorkflowRequestID",
+			"ApproverComment"
+        ];
 
-		rdcRoot.getListToControl(globalDefinitions.stageDefinitions.listname, query, extraProperties, function (listProperties) {
+		viContext.getListToControl(globalDefinitions.stageDefinitions.listname, query, extraProperties, function (listProperties) {
 			if ($.isEmptyObject(listProperties)) {
 				MainApplication.notyf.error("Request is not pending approval...");
 				$spcontext.redirect("#/", false);
@@ -116,108 +122,32 @@ MainApplication.ApproveRequestComponent.recoverListData = function () {
 						// if (MainApplication.configuredTaskMembers[listProperties.Current_Approver].belongs) {
 
 							if (typeof error === "undefined") {
-								listProperties.Created = $spcontext.stringnifyDate({
-									value: listProperties.Created,
+								listProperties.Date = $spcontext.stringnifyDate({
+								value: listProperties.Date,
+								includeTime: false,
+								format: "dd/mm/yy",
 								});
 
-								listProperties.RevisionDate = $spcontext.stringnifyDate({
-									value: listProperties.RevisionDate,
-									includeTime: false,
-									format: "dd/mm/yy",
-								});
+								listProperties.Transaction_History =
+									$spcontext.JSONToObject(
+									listProperties.Transaction_History,
+								);
 
-								listProperties.Transaction_History = $spcontext.JSONToObject(listProperties.Transaction_History);
-								listProperties.AttachmentURL = $spcontext.JSONToObject(listProperties.AttachmentURL, "object");
+								listProperties.Mileage = listProperties.Mileage + " " + configProperties.MILEAGEUNIT.setting;
 
-								AppRequest.FolderUrl = listProperties.Attachment_Folder;
-								AppRequest.FileUrls = $spcontext.deferenceObject(listProperties.AttachmentURL);
+								listProperties.Status = $spcontext.JSONToObject(listProperties.Status);
 
-								for (var file in AppRequest.FileUrls) {
-									$spcontext.filesDictionary[file] = { files: AppRequest.FileUrls[file] };
-								}
+								
 
-								// AppRequest.FileUrls = $spcontext.deferenceObject(listProperties.AttachmentURL);
-
-								if (listProperties.Transaction_History.length !== 0) {
-									$("#transaction-history").show();
-									globalDefinitions.displayHistory(listProperties.Transaction_History);
-								}
-
-								// if (listProperties.Current_Approver !== "Employee" && listProperties.Current_Approver_Code !== "AA1") {
-								// 	listProperties.Comment = "";
-								// }
-
-								if (listProperties.Current_Approver === "HOD"){
-									$("#actorSection").append(`
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											HOD SECTION
-										</h2>
-									`);
-									// display Employee Section
-									// display HOD Section
-								} else if (listProperties.Current_Approver === "Management Rep") {
-									// display Employee Section
-									// display HOD Section
-									// display Management Section
-									$("#actorSection").append(`
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											HOD SECTION
-										</h2>
-										<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-											<div class="mt-2">
-												<label class="block text-sm font-medium text-blue-600 mb-2">Status</label>
-												<input readOnly type="text" placeholder="Enter text here..." class="w-full px-3 sm:px-4 py-2 sm:py-3  placeholder-slate-400  focus:ring-2 focus:ring-primary-500  transition-all text-sm sm:text-base" value="HOD has approved" />
-											</div>
-										</div>
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											MANAGEMENT REP. SECTION
-										</h2>
-									`);
-								} else if (listProperties.Current_Approver === "CEO") {
-									// display Employee Section
-									// display HOD Section
-									// display Management Section
-									// display CEO Section
-									$("#actorSection").append(`
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											HOD SECTION
-										</h2>
-										<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-											<div class="mt-2">
-												<label class="block text-sm font-medium text-blue-600 mb-2">Status</label>
-												<input readOnly type="text" placeholder="Enter text here..." class="w-full px-3 sm:px-4 py-2 sm:py-3  placeholder-slate-400  focus:ring-2 focus:ring-primary-500  transition-all text-sm sm:text-base" value="HOD has approved" />
-											</div>
-										</div>
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											MANAGEMENT REP. SECTION
-										</h2>
-										<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-											<div class="mt-2">
-												<label class="block text-sm font-medium text-blue-600 mb-2">Status</label>
-												<input readOnly type="text" placeholder="Enter text here..." class="w-full px-3 sm:px-4 py-2 sm:py-3  placeholder-slate-400  focus:ring-2 focus:ring-primary-500  transition-all text-sm sm:text-base" value="Management Rep has Reviewed" />
-											</div>
-										</div>
-										<h2 class="text-xl sm:text-2xl font-bold text-navy-900 mb-4 sm:mb-6 mt-5">
-											EXECUTIVE MANAGEMENT SECTION
-										</h2>
-									`);
-								}
-
+								MainApplication.buildInspectionTable("view-table", "view");
 								AppRequest.requestDetails = listProperties;
 
 								$spcontext.htmlBind(listProperties);
-
-								// if (AppRequest.requestDetails.Current_Approver !== 'Employee'){
-								$spcontext.attachmentLinkBind(listProperties.AttachmentURL);
-								// }
-
-								setTimeout(function () {
-									globalDefinitions.closeLoader();
-								}, 2000);
+								globalDefinitions.closeLoader();
 							} else {
 								globalDefinitions.HandlerError("You are not allowed to access this request");
 								globalDefinitions.AuditLogManager_SaveLog({
-									Action: `Unauthorized action on Audit Management ${listProperties.WorkflowRequestID}`,
+									Action: `Unauthorized action on Vehicle Inspection ${listProperties.WorkflowRequestID}`,
 									Message: "User is not allowed to act on this request",
 								});
 								setTimeout(function () {
@@ -263,36 +193,16 @@ MainApplication.ApproveRequestComponent.saveDataToList = function (actionTaken) 
 		
 
 		AppRequest.comment = $("#approvercomment").val();
-		formData.Comment = AppRequest.comment;
+		formData.ApproverComment = AppRequest.comment;
 
 
 		// Build custom message for history action
 		let historyActionMessage = "";
 
 		if (actionTaken === "Approved") {
-			if (AppRequest.requestDetails.Current_Approver === "HOD" && AppRequest.requestDetails.PendingUserEmail === CurrentUserProperties.email) {
-				historyActionMessage = "HOD approved";
-			} else if (AppRequest.requestDetails.Current_Approver === "Management Rep" && MainApplication.configuredTaskMembers[globalDefinitions.stageDefinitions.management].belongs) {
-				historyActionMessage = "Management Rep Reviewed";
-			} else if (AppRequest.requestDetails.Current_Approver === "CEO" && MainApplication.configuredTaskMembers[globalDefinitions.stageDefinitions.ceo].belongs) {
-				historyActionMessage = "Executive management has Approved";
-			} else {
-				// historyActionMessage = "RDC Submitted";
-				MainApplication.notyf.error("You can't act on this request :(...");
-				$spcontext.redirect("#/", false);
-			}
+			historyActionMessage = "Line Manager approved";
 		} else if (actionTaken === "Declined") {
-			if (AppRequest.requestDetails.Current_Approver === "HOD" && AppRequest.requestDetails.PendingUserEmail === CurrentUserProperties.email) {
-				historyActionMessage = "HOD declined";
-			} else if (AppRequest.requestDetails.Current_Approver === "Management Rep" && MainApplication.configuredTaskMembers[globalDefinitions.stageDefinitions.management].belongs) {
-				historyActionMessage = "Management Rep declined";
-			} else if (AppRequest.requestDetails.Current_Approver === "CEO" && MainApplication.configuredTaskMembers[globalDefinitions.stageDefinitions.ceo].belongs) {
-				historyActionMessage = "Executive management has Declined";
-			} else {
-				// historyActionMessage = "RDC Submitted";
-				MainApplication.notyf.error("You can't act on this request :(...");
-				$spcontext.redirect("#/", false);
-			}
+			historyActionMessage = "Line Manager declined";
 		}
 
 		var historyProp = {
@@ -302,33 +212,16 @@ MainApplication.ApproveRequestComponent.saveDataToList = function (actionTaken) 
 		};
 
 		formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.requestDetails.Transaction_History, historyProp);
-
 		if (actionTaken === "Approved") {
 			formData = customWorkflowEngine.routeEngine(customWorkflowEngine).runRouting(formData, AppRequest.requestDetails.Current_Approver_Code, actionTaken);
-			if(AppRequest.requestDetails.Current_Approver === "HOD"){
-				formData.RDC_Status = "HOD has approved";
-			} else if(AppRequest.requestDetails.Current_Approver === "Management Rep"){
-				formData.RDC_Status = "Management Rep has Reviewed";
-			} else if(AppRequest.requestDetails.Current_Approver === "CEO"){
-				formData.RDC_Status = "Executive management has Approved";
-			}
-		} else if (actionTaken === "Declined") {
-            formData.Current_Approver = globalDefinitions.stageDefinitions.employee;
-            formData.Current_Approver_Code = AppRequest.defaultStage;
-            formData.PendingUserLogin = AppRequest.requestDetails.EmployeeEmail;
-            formData.PendingUserEmail = AppRequest.requestDetails.EmployeeEmail;
-            formData.Approval_Status = "Declined";
-            formData.ReturnForCorrection = "Yes";
-			if(AppRequest.requestDetails.Current_Approver === "HOD"){
-				formData.RDC_Status = "HOD has declined";
-			} else if(AppRequest.requestDetails.Current_Approver === "Management Rep"){
-				formData.RDC_Status = "Management Rep has declined";
-			} else if(AppRequest.requestDetails.Current_Approver === "CEO"){
-				formData.RDC_Status = "Executive management has declined";
-			} else {
-				formData.RDC_Status = "RDC has been Submitted";
-			}
-        }
+		} else {
+			formData.Current_Approver = globalDefinitions.stageDefinitions.employee;
+			formData.Current_Approver_Code = AppRequest.defaultStage;
+			formData.PendingUserLogin = AppRequest.requestDetails.InitiatorEmailAddress;
+			formData.PendingUserEmail = AppRequest.requestDetails.InitiatorEmailAddress;
+			formData.Approval_Status = "Pending";
+			formData.ReturnForCorrection = "Yes";
+		}
 
 		globalDefinitions.onActionCompleted();
 		MainApplication.ApproveRequestComponent.proceedToList(formData);
@@ -343,7 +236,7 @@ MainApplication.ApproveRequestComponent.proceedToList = function (formData) {
 
 	formData.ID = AppRequest.requestDetails.ID;
 
-	rdcRoot.updateItems([formData], globalDefinitions.stageDefinitions.listname, function () {
+	viContext.updateItems([formData], globalDefinitions.stageDefinitions.listname, function () {
 		// AppRequest.requestDetails.Current_Approver = formData.Current_Approver;
 		globalDefinitions.closeLoader();
 		globalDefinitions.HandlerSuccess(`You have successfully taken action on this request`);

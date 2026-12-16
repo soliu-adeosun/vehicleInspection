@@ -123,7 +123,7 @@ MainApplication.ViewRequestComponent.recoverListData = function () {
               "You are not allowed to access this request",
             );
             globalDefinitions.AuditLogManager_SaveLog({
-              Action: `Unauthorized action on Request for document change ${listProperties.WorkflowRequestID}`,
+              Action: `Unauthorized action on vehicle inspection ${listProperties.WorkflowRequestID}`,
               Message: "User is not allowed to act on this request",
             });
             setTimeout(function () {

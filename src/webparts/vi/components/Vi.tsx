@@ -9,6 +9,8 @@ import Report from './pages/Report';
 import ViewRequest from './pages/ViewRequest';
 import Vehicles from './pages/Vehicles';
 import Drivers from './pages/Drivers';
+import ApproveRequest from './pages/ApproveRequest';
+import Dashboard from './pages/Dashboard';
 
 require('main');
 
@@ -20,6 +22,8 @@ declare global {
         loadViewRequestComponent : () => void;
         loadVehiclesComponent: () => void;
         loadDriversComponent: () => void;
+        loadApproveRequestComponent: () => void;
+        loadDashboardComponent: () => void;
     }
 }
 export default class Vi extends React.Component<IViProps> {
@@ -31,11 +35,13 @@ export default class Vi extends React.Component<IViProps> {
           <HashRouter>
               <Routes>
                   <Route path="/" element={<Layout />}>
-                      <Route index element={<NewRequest />} />
+                      <Route index element={<Dashboard />} />
+                      <Route path="newrequest" element={<NewRequest />} />
                       <Route path="report" element={<Report />} />
                       <Route path="viewrequest" element={<ViewRequest />} />
                       <Route path="vehicles" element={<Vehicles />} />
                       <Route path="drivers" element={<Drivers />} />
+                      <Route path="approverequest" element={<ApproveRequest />} />
                   </Route>
               </Routes>
           </HashRouter>

@@ -217,10 +217,6 @@ MainApplication.VehiclesComponent.saveVehicle = function () {
     MainApplication.notyf.error("Vehicle title is required");
     return;
   }
-  if (!registeration) {
-    MainApplication.notyf.error("Registration is required");
-    return;
-  }
   if (!licenseplate) {
     MainApplication.notyf.error("License plate is required");
     return;

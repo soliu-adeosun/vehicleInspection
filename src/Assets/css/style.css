@@ -796,6 +796,14 @@ nav.sidebar-nav {
   gap: 8px;
   margin-bottom: 16px;
 }
+
+.dashboard-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
 .stat-card {
   background: var(--wh);
   border: 1px solid var(--rule);
@@ -1001,6 +1009,7 @@ tbody tr:hover td {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+  margin-bottom: 20px;
 }
 .form-actions {
   display: flex;
@@ -1609,6 +1618,44 @@ p {
   margin: 0 !important;
 }
 
+
+.dashboard-tabs {
+    display: flex;
+    width: 100%;
+    border: 1px solid #000;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.dashboard-tabs .tab-btn {
+    background: #fff;
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all .25s ease;
+    border-right: 1px solid #ddd;
+}
+
+.dashboard-tabs .tab-btn:last-child {
+    border-right: none;
+}
+
+.dashboard-tabs .tab-btn:hover {
+    background: #f4f4f4;
+}
+
+.dashboard-tabs .tab-btn.active {
+    background: #000;
+    color: #fff;
+}
+
+.tab-btn {
+  width: 50%;
+}
 
 
 .status-cell {

@@ -219,8 +219,7 @@ MainApplication.NewRequestComponent.saveDataToList = function () {
 
     const inspectionDate = new Date($("#cm-date").val());
 
-    formData.WeekNumber =
-      MainApplication.NewRequestComponent.getWeekNumber(inspectionDate);
+    formData.WeekNumber = MainApplication.NewRequestComponent.getWeekNumber(inspectionDate);
     formData.WeekNumber = Number(formData.WeekNumber);
     formData.Year = $spcontext.serverDate().getFullYear();
     formData.Month = $spcontext.serverDate().getMonth();
@@ -233,7 +232,18 @@ MainApplication.NewRequestComponent.saveDataToList = function () {
       formData.ProcessStatus = "Submit";
     }
 
-    console.log("Form Data to be submitted:", formData);
+    globalDefinitions.callLoader();
+    AppRequest.returned = AppRequest.requestDetails.ReturnForCorrection;
+    // formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.transactionHistory, { stage: "Auditor", action: "Audit Created" });
+    if (AppRequest.returned === "Yes") {
+        formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.requestDetails.Transaction_History, { stage: "Author", action: "Report Modified" });
+        formData = customWorkflowEngine.routeEngine(customWorkflowEngine).runRouting(formData);
+    }
+    else {
+        formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.transactionHistory, { stage: "Author", action: "Report Created" });
+        formData = customWorkflowEngine.routeEngine(customWorkflowEngine).runRouting(formData);
+    }
+
     MainApplication.NewRequestComponent.proceedToList(formData);
   } else {
     globalDefinitions.HandlerError("", true);

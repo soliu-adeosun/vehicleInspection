@@ -173,9 +173,9 @@ function whenLayoutLoaded() {
         rsBAContext = new Speed(configPropertiesRoot.POPCONTEXT.setting);
         popContext = new Speed(configPropertiesRoot.REALPOPCONTEXT.setting);
 
-        speedctxRoot = new Speed(
-          configPropertiesRoot.AUDITMANAGEMENTURL.setting,
-        );
+        // speedctxRoot = new Speed(
+        //   configPropertiesRoot.AUDITLINEMANAGER_VI_FIURL.setting,
+        // );
         viContext = new Speed(configPropertiesRoot.VIURL.setting);
 
         // testContext = new Speed("/sites");
@@ -454,14 +454,14 @@ function whenLayoutLoaded() {
     }
 
     function runGroupChecks() {
-      if (!CurrentUserProperties.email || !configPropertiesRoot.MANAGEMENT)
+      if (!CurrentUserProperties.email)
         return;
 
       $spcontext.isUserMemberOfGroup(
         [
-          configPropertiesRoot.MANAGEMENT.setting,
+          configPropertiesRoot.LINEMANAGER_VI_FI.setting,
           configPropertiesRoot.CEO.setting,
-          configPropertiesRoot.REPORTADMIN.setting,
+          configPropertiesRoot.REPORTADMIN_VI_FI.setting,
           configPropertiesRoot.HOD.setting,
         ],
         { email: CurrentUserProperties.email, groupEmails: true },
@@ -473,13 +473,13 @@ function whenLayoutLoaded() {
             groupUserProperties[configPropertiesRoot.HOD.setting]?.belongs ||
             false;
           const isInManagement =
-            groupUserProperties[configPropertiesRoot.MANAGEMENT.setting]
+            groupUserProperties[configPropertiesRoot.LINEMANAGER_VI_FI.setting]
               ?.belongs || false; // adjust key if needed
           const isInCEO =
             groupUserProperties[configPropertiesRoot.CEO.setting]?.belongs ||
             false; // adjust key
           const isInReportAdmin =
-            groupUserProperties[configPropertiesRoot.REPORTADMIN.setting]
+            groupUserProperties[configPropertiesRoot.REPORTADMIN_VI_FI.setting]
               ?.belongs || false; // adjust key
 
           MainApplication.isPureHOD =
@@ -489,7 +489,7 @@ function whenLayoutLoaded() {
       );
 
       $spcontext.isCurrentUserMemberOfGroup(
-        configPropertiesRoot.REPORTADMIN.setting,
+        configPropertiesRoot.REPORTADMIN_VI_FI.setting,
         function (isAdmin) {
           MainApplication.cachedState.isReportAdmin = isAdmin || false;
           checkAppDependency();

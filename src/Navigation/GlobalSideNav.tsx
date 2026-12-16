@@ -85,20 +85,21 @@ const GlobalSideNav: React.FC<GlobalSideNavProps> = ({
                         className={`nav-item ${isActive("/") ? "active" : ""}`}
                         aria-current={isActive("/") ? "page" : undefined}
                     >
+                        <i className="fa-solid fa-home" aria-hidden="true" />
+                        <span className="nav-label">Dashboard</span>
+                    </Link>
+                    <Link
+                        to="/newrequest"
+                        onClick={onClose}
+                        className={`nav-item ${isActive("/newrequest") ? "active" : ""}`}
+                        aria-current={isActive("/newrequest") ? "page" : undefined}
+                    >
                         <i className="fa-solid fa-bowl-food" aria-hidden="true" />
                         <span className="nav-label">New Inspection</span>
                     </Link>
 
 
-                    <Link
-                        to="/report"
-                        onClick={onClose}
-                        className={`nav-item ${isActive("/report") ? "active" : ""}`}
-                        aria-current={isActive("/report") ? "page" : undefined}
-                    >
-                        <i className="fa-solid fa-users" aria-hidden="true" />
-                        <span className="nav-label">Report</span>
-                    </Link>
+                    
 
                     <Link
                         to="/vehicles"
@@ -118,6 +119,16 @@ const GlobalSideNav: React.FC<GlobalSideNavProps> = ({
                     >
                         <i className="fa-solid fa-id-card" aria-hidden="true" />
                         <span className="nav-label">Drivers</span>
+                    </Link>
+
+                    <Link
+                        to="/report"
+                        onClick={onClose}
+                        className={`nav-item ${isActive("/report") ? "active" : ""}`}
+                        aria-current={isActive("/report") ? "page" : undefined}
+                    >
+                        <i className="fa-solid fa-users" aria-hidden="true" />
+                        <span className="nav-label">Report</span>
                     </Link>
                 </nav>
 

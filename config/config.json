@@ -204,6 +204,15 @@
         "speedpoint_core",
         "main"
       ]
+    },
+    "dashboard": {
+      "path": "src/codebase/rdc/dashboard.js",
+      "globalName": "dashboard",
+      "globalDependencies": [
+        "global",
+        "speedpoint_core",
+        "main"
+      ]
     }
   },
   "localizedResources": {
