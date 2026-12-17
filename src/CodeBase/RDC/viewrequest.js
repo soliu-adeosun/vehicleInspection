@@ -69,21 +69,36 @@ MainApplication.ViewRequestComponent.recoverListData = function () {
     ]);
 
     var extraProperties = [
-            "ID",
-            "Title",
-            "Date",
-            "DriverName",
-            "Mileage",
-            "Vehicle",
-            "Registration",
-            "Comment",
-            "Status",
-            "WeekNumber",
-            "ProcessStatus",
-            "Month",
-            "Year",
-            "WorkflowRequestID"
-        ];
+      "ID",
+			"Title",
+			"WorkflowRequestID",
+			"Current_Approver",
+			"Current_Approver_Code",
+			"Approval_Status",
+
+			"RequestCreated",
+			"InitiatorEmailAddress",
+			"InitiatorLogin",
+			"Transaction_History",
+			"ReturnForCorrection",
+
+			"Modified",
+			"PendingUserEmail",
+			"PendingUserLogin",
+			"Date",
+			"DriverName",
+			"Mileage",
+			"Vehicle",
+			"Registration",
+			"Comment",
+			"Status",
+			"WeekNumber",
+			"ProcessStatus",
+			"Month",
+			"Year",
+			"WorkflowRequestID",
+			"ApproverComment"
+    ];
 
     viContext.getListToControl(
       globalDefinitions.stageDefinitions.listname,
@@ -107,11 +122,21 @@ MainApplication.ViewRequestComponent.recoverListData = function () {
               format: "dd/mm/yy",
             });
 
+            listProperties.Transaction_History =
+              $spcontext.JSONToObject(
+              listProperties.Transaction_History,
+            );
+
             listProperties.Mileage = listProperties.Mileage + " " + configProperties.MILEAGEUNIT.setting;
 
             listProperties.Status = $spcontext.JSONToObject(listProperties.Status);
 
             AppRequest.retrievedtableData = listProperties.Status;
+
+            if (listProperties.Transaction_History.length !== 0) {
+              $("#transaction-history").show();
+              globalDefinitions.displayHistory(listProperties.Transaction_History);
+            }
 
             MainApplication.buildInspectionTable("view-table", "view");
             AppRequest.requestDetails = listProperties;

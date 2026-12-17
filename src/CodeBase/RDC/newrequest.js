@@ -48,10 +48,9 @@ function whenNewRequestDependeciesLoaded() {
   AppRequest = new MainApplication.NewRequestComponent.ApplicationDetails();
   globalDefinitions.extendStages();
 
-  AppRequest.itemId = $spcontext.getParameterByName(
-    "itemid",
-    window.location.href,
-  );
+  AppRequest.itemId =
+    $spcontext.getParameterByName("itemid", window.location.href) ||
+    $spcontext.getParameterByName("itemId", window.location.href);
   $("#vehicle-select").html(
     '<option value="">Select a vehicle</option>' + MainApplication.vehicles.map(v => `<option value="${v.Title}" data-registration="${v.Registeration}" data-licenseplate="${v.LicensePlate}">${v.Title} - ${v.LicensePlate}</option>`
   ).join(""));
@@ -105,12 +104,23 @@ MainApplication.NewRequestComponent.recoverListData = function () {
       "Mileage",
       "Vehicle",
       "Registration",
+      "LicensePlate",
       "Comment",
       "Status",
       "WeekNumber",
       "ProcessStatus",
       "Month",
       "Year",
+      "ReturnForCorrection",
+      "Transaction_History",
+      "InitiatorEmailAddress",
+      "InitiatorName",
+      "Current_Approver",
+      "Current_Approver_Code",
+      "Approval_Status",
+      "WorkflowRequestID",
+      "PendingUserLogin",
+      "PendingUserEmail",
     ];
 
     viContext.getListToControl(
@@ -123,51 +133,61 @@ MainApplication.NewRequestComponent.recoverListData = function () {
           $spcontext.redirect("#/", false);
           globalDefinitions.closeLoader();
         } else {
-          // customWorkflowEngine.routeEngine(customWorkflowEngine).updateRoutesinFlow(listProperties, function (resolved) {
-          //     customWorkflowEngine.routeEngine(customWorkflowEngine).
-          //     PageSecurity(customWorkflowEngine.stages.securityModeView, listProperties.Current_Approver, listProperties.Approval_ProcessStatus, function (error) {
+          // Only allow edit when returned for correction (decline) or still a draft save
+          var canEdit =
+            listProperties.ReturnForCorrection === "Yes" ||
+            listProperties.ProcessStatus === "Save";
 
-          // if (MainApplication.configuredTaskMembers[listProperties.Current_Approver].belongs) {
-          if (typeof error === "undefined") {
-            listProperties.WeekStart = $spcontext.stringnifyDate({
-              value: listProperties.WeekStart,
-              includeTime: false,
-              format: "yy-mm-dd",
-            });
-
-            listProperties.WeekEnd = $spcontext.stringnifyDate({
-              value: listProperties.WeekEnd,
-              includeTime: false,
-              format: "yy-mm-dd",
-            });
-
-            listProperties.Status = $spcontext.JSONToObject(
-              listProperties.Status,
-            );
-
-            AppRequest.retrievedtableData = listProperties.Status;
-
-            MainApplication.buildInspectionTable("data-table", "edit");
-            AppRequest.requestDetails = listProperties;
-
-            $spcontext.htmlBind(listProperties);
-            globalDefinitions.closeLoader();
-          } else {
+          if (!canEdit) {
             globalDefinitions.HandlerError(
-              "You are not allowed to access this request",
+              "This request cannot be edited. Open it from View instead.",
             );
-            globalDefinitions.AuditLogManager_SaveLog({
-              Action: `Unauthorized action on Request for document change ${listProperties.WorkflowRequestID}`,
-              Message: "User is not allowed to act on this request",
-            });
-            setTimeout(function () {
-              globalDefinitions.closeLoader();
-            }, 1000);
-            $spcontext.redirect("#/", false);
+            globalDefinitions.closeLoader();
+            $spcontext.redirect(
+              "#/viewrequest?itemid=" + encodeURIComponent(AppRequest.itemId),
+              false,
+            );
+            return;
           }
-          // }); //commented here
 
-          // }); //commented here
+          // Normalize date for <input type="date">
+          if (listProperties.Date) {
+            listProperties.Date = $spcontext.stringnifyDate({
+              value: listProperties.Date,
+              includeTime: false,
+              format: "yy-mm-dd",
+            });
+          }
+
+          listProperties.Transaction_History =
+            $spcontext.JSONToObject(
+            listProperties.Transaction_History,
+          );
+
+          listProperties.Status = $spcontext.JSONToObject(
+            listProperties.Status,
+          );
+
+          AppRequest.retrievedtableData = listProperties.Status;
+          AppRequest.requestDetails = listProperties;
+
+          // Build editable checklist rows into the existing <tbody id="data-table">
+          // (do NOT use buildInspectionTable here — that injects a full table)
+          MainApplication.NewRequestComponent.generateTableFromData(
+            AppRequest.retrievedtableData,
+          );
+
+          $spcontext.htmlBind(listProperties);
+
+          // Ensure selects reflect recovered values (htmlBind may not always hit them)
+          if (listProperties.Vehicle) {
+            $("#vehicle-select").val(listProperties.Vehicle);
+          }
+          if (listProperties.DriverName) {
+            $("#driver-select").val(listProperties.DriverName);
+          }
+
+          globalDefinitions.closeLoader();
         }
       },
     );
@@ -233,15 +253,36 @@ MainApplication.NewRequestComponent.saveDataToList = function () {
     }
 
     globalDefinitions.callLoader();
-    AppRequest.returned = AppRequest.requestDetails.ReturnForCorrection;
-    // formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.transactionHistory, { stage: "Auditor", action: "Audit Created" });
+    AppRequest.returned =
+      (AppRequest.requestDetails &&
+        AppRequest.requestDetails.ReturnForCorrection) ||
+      "No";
+
     if (AppRequest.returned === "Yes") {
-        formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.requestDetails.Transaction_History, { stage: "Author", action: "Report Modified" });
-        formData = customWorkflowEngine.routeEngine(customWorkflowEngine).runRouting(formData);
-    }
-    else {
-        formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.transactionHistory, { stage: "Author", action: "Report Created" });
-        formData = customWorkflowEngine.routeEngine(customWorkflowEngine).runRouting(formData);
+      // Resubmit after line-manager decline
+      formData.ReturnForCorrection = "No";
+      formData.ProcessStatus = "Submit";
+
+      var historyProp = {
+        stage: AppRequest.requestDetails.Current_Approver,
+        comment: "",
+        action: "Report Resubmitted",
+      };
+      formData = customWorkflowEngine.routeEngine(customWorkflowEngine).requestHistoryHandler(formData, AppRequest.requestDetails.Transaction_History, historyProp);
+      formData = customWorkflowEngine
+        .routeEngine(customWorkflowEngine)
+        .runRouting(formData);
+    } else {
+      formData = customWorkflowEngine
+        .routeEngine(customWorkflowEngine)
+        .requestHistoryHandler(formData, AppRequest.transactionHistory, {
+          stage: "Author",
+          comment: "",
+          action: "Report Created",
+        });
+      formData = customWorkflowEngine
+        .routeEngine(customWorkflowEngine)
+        .runRouting(formData);
     }
 
     MainApplication.NewRequestComponent.proceedToList(formData);
@@ -299,19 +340,31 @@ MainApplication.NewRequestComponent.proceedToList = function (formData) {
       [formData],
       globalDefinitions.stageDefinitions.listname,
       function () {
-        globalDefinitions.HandlerSuccess(`Survey saved successfully`);
-        //   MainApplication.NewRequestComponent.resetFoodInspectionForm();
-		$spcontext.resetBind();
-        // $spcontext.redirect("#/", false);
+        var msg =
+          AppRequest.returned === "Yes"
+            ? "Request updated and resubmitted successfully"
+            : "Request updated successfully";
+        globalDefinitions.HandlerSuccess(msg);
+        $spcontext.resetBind();
         globalDefinitions.closeLoader();
 
         globalDefinitions.AuditLogManager_SaveLog({
-          Action: `Saved Vehicle Inspection Form ${AppRequest.requestDetails.WorkflowRequestID}`,
+          Action:
+            (AppRequest.returned === "Yes"
+              ? "Resubmitted"
+              : "Updated") +
+            " Vehicle Inspection Form " +
+            AppRequest.requestDetails.WorkflowRequestID,
         });
-        // });
 
         globalDefinitions.onActionCompleted();
-		whenNewRequestDependeciesLoaded();
+
+        // After a correction resubmit, send the user back to the dashboard
+        if (AppRequest.returned === "Yes") {
+          $spcontext.redirect("#/", false);
+        } else {
+          whenNewRequestDependeciesLoaded();
+        }
       },
     );
   }
@@ -373,6 +426,81 @@ MainApplication.NewRequestComponent.generateTable = function () {
         </label>
       </td>
     `;
+
+    tbody.appendChild(row);
+  });
+};
+
+MainApplication.NewRequestComponent.generateTableFromData = function (savedData) {
+  const inspectionItems = MainApplication.inspectionItems || [];
+  const tbody = document.getElementById("data-table");
+
+  if (!tbody) {
+    console.error('Container with id "data-table" not found');
+    return;
+  }
+
+  tbody.innerHTML = "";
+
+  // Map of inspection item -> status from previously saved Status JSON
+  const statusMap = {};
+  if (Array.isArray(savedData)) {
+    savedData.forEach(function (entry) {
+      if (!entry || typeof entry !== "object") return;
+      var key = Object.keys(entry)[0];
+      if (key) {
+        statusMap[key] = String(entry[key] || "").trim();
+      }
+    });
+  }
+
+  // Prefer current checklist; keep any saved items that were later removed from the list
+  const items = inspectionItems.slice();
+  Object.keys(statusMap).forEach(function (key) {
+    if (items.indexOf(key) === -1) {
+      items.push(key);
+    }
+  });
+
+  if (items.length === 0) {
+    // Fallback: empty checklist → still allow generateTable path
+    MainApplication.NewRequestComponent.generateTable();
+    return;
+  }
+
+  items.forEach(function (item, index) {
+    var status = (statusMap[item] || "").toLowerCase();
+    var row = document.createElement("tr");
+
+    row.innerHTML =
+      "<td>" +
+      (index + 1) +
+      "</td>" +
+      '<td class="inspection-item">' +
+      item +
+      "</td>" +
+      '<td class="status-cell">' +
+      '<label class="status-option good">' +
+      '<input type="radio" name="status-' +
+      index +
+      '" value="Good" class="status-radio" data-item="' +
+      item +
+      '"' +
+      (status === "good" ? " checked" : "") +
+      ">" +
+      "<span>Good</span>" +
+      "</label>" +
+      '<label class="status-option bad">' +
+      '<input type="radio" name="status-' +
+      index +
+      '" value="Bad" class="status-radio" data-item="' +
+      item +
+      '"' +
+      (status === "bad" ? " checked" : "") +
+      ">" +
+      "<span>Bad</span>" +
+      "</label>" +
+      "</td>";
 
     tbody.appendChild(row);
   });

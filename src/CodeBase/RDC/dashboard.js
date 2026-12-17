@@ -93,11 +93,11 @@ whenDashboardDependeciesLoaded = function () {
 
   $("#dashboard-tabs").append(`
     <div class="dashboard-tabs">
-        <button id="pendingTab" class="tab-btn" data-tab="pending">
+        <button id="pendingTab" class="tab-btn active" data-tab="pending">
             Action Required (<span id="auditsAwaitingMyAction"></span>)
         </button>
 
-        <button id="myAuditsTab" class="tab-btn active" data-tab="myAudits">
+        <button id="myAuditsTab" class="tab-btn" data-tab="myAudits">
             My Entries
         </button>
     </div>
@@ -131,7 +131,7 @@ whenDashboardDependeciesLoaded = function () {
 
   MainApplication.DashboardComponent.myRequests();
 
-  MainApplication.DashboardComponent.currentTab = "MyAudits";
+  MainApplication.DashboardComponent.currentTab = "Pending";
 
   setTimeout(function () {
     globalDefinitions.closeLoader();
@@ -349,17 +349,17 @@ MainApplication.DashboardComponent.myRequests = function () {
         `
 
           <div class="stat-card accent">
-            <div class="stat-label">Total Violations</div>
+            <div class="stat-label">Total Entries</div>
             <div class="stat-value">${tableData.length}</div>
 
           </div>
           <div class="stat-card accent">
-            <div class="stat-label">Pending Violations</div>
+            <div class="stat-label">Pending Entries</div>
             <div class="stat-value">${pendingItems.length}</div>
 
           </div>
           <div class="stat-card accent">
-            <div class="stat-label">Closed Violations</div>
+            <div class="stat-label">Closed Entries</div>
             <div class="stat-value">${completedItems.length}</div>
 
           </div>

@@ -26,6 +26,7 @@ MainApplication.ApproveRequestComponent.ApplicationDetails = function () {
 	this.messageType = "standard";
 	this.documentsToUpdate = {};
 	this.mode = null;
+	this.retrievedtableData = {};
 };
 
 whenApproveRequestDependeciesLoaded = function () {
@@ -137,7 +138,12 @@ MainApplication.ApproveRequestComponent.recoverListData = function () {
 
 								listProperties.Status = $spcontext.JSONToObject(listProperties.Status);
 
-								
+								AppRequest.retrievedtableData = listProperties.Status;
+
+								if (listProperties.Transaction_History.length !== 0) {
+									$("#transaction-history").show();
+									globalDefinitions.displayHistory(listProperties.Transaction_History);
+								}
 
 								MainApplication.buildInspectionTable("view-table", "view");
 								AppRequest.requestDetails = listProperties;
@@ -215,7 +221,7 @@ MainApplication.ApproveRequestComponent.saveDataToList = function (actionTaken) 
 		if (actionTaken === "Approved") {
 			formData = customWorkflowEngine.routeEngine(customWorkflowEngine).runRouting(formData, AppRequest.requestDetails.Current_Approver_Code, actionTaken);
 		} else {
-			formData.Current_Approver = globalDefinitions.stageDefinitions.employee;
+			formData.Current_Approver = "Author";
 			formData.Current_Approver_Code = AppRequest.defaultStage;
 			formData.PendingUserLogin = AppRequest.requestDetails.InitiatorEmailAddress;
 			formData.PendingUserEmail = AppRequest.requestDetails.InitiatorEmailAddress;

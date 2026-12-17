@@ -8,9 +8,13 @@ interface GlobalTopNavProps {
 // Maps each route to the title shown in the topbar — mirrors what the
 // original HTML set imperatively via id="topbar-title" inside switchView().
 const PAGE_TITLES: Record<string, string> = {
-    "/": "New Inspection",
+    "/": "Dashboard",
+    "/newrequest": "New Inspection",
     "/report": "Vehicle Inspection Report",
-    "/viewrequest": "View Vehicle Inspection"
+    "/viewrequest": "View Vehicle Inspection",
+    "/vehicles": "Vehicles",
+    "/drivers": "Drivers",
+    "/approverequest": "Approve Vehicle Inspection",
 };
 
 const GlobalTopNav: React.FC<GlobalTopNavProps> = ({ onToggleSidebar }) => {
