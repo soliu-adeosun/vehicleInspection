@@ -236,13 +236,13 @@ MainApplication.NewRequestComponent.saveDataToList = function () {
 
     formData.Title = `${vehicleTitle} - ${licensePlate}`;
 
-
-    const inspectionDate = new Date($("#cm-date").val());
+    const selectedDate = $("#cm-date").val();
+    const inspectionDate = new Date(selectedDate);
 
     formData.WeekNumber = MainApplication.NewRequestComponent.getWeekNumber(inspectionDate);
     formData.WeekNumber = Number(formData.WeekNumber);
-    formData.Year = $spcontext.serverDate().getFullYear();
-    formData.Month = $spcontext.serverDate().getMonth();
+    formData.Year = inspectionDate.getFullYear();
+    formData.Month = inspectionDate.getMonth();
     formData.InitiatorName = CurrentUserProperties.title;
     formData.InitiatorEmailAddress = CurrentUserProperties.login;
     formData.HOD = SP.FieldUserValue.fromUser(MainApplication.staffDetails[formData.InitiatorEmailAddress].HodEmail);
@@ -309,7 +309,7 @@ MainApplication.NewRequestComponent.proceedToList = function (formData) {
           updateObj.WorkflowRequestID;
         // updateObj.Title = updateObj.WorkflowRequestID;
 
-        updateObj.Year = $spcontext.serverDate().getFullYear();
+        // updateObj.Year = $spcontext.serverDate().getFullYear();
 
         viContext.updateItems(
           [updateObj],
@@ -359,12 +359,8 @@ MainApplication.NewRequestComponent.proceedToList = function (formData) {
 
         globalDefinitions.onActionCompleted();
 
-        // After a correction resubmit, send the user back to the dashboard
-        if (AppRequest.returned === "Yes") {
-          $spcontext.redirect("#/", false);
-        } else {
-          whenNewRequestDependeciesLoaded();
-        }
+        $spcontext.redirect("#/", false);
+
       },
     );
   }
@@ -541,7 +537,7 @@ MainApplication.NewRequestComponent.checkIfVehicleWeekExists = function (callbac
 
   const inspectionDate = new Date(inspectionDateVal);
   const weekNumber = MainApplication.NewRequestComponent.getWeekNumber(inspectionDate);
-  const year = inspectionDate.getFullYear();
+  const year = inspectionDate.getFullYear();s
 
   var query = [
     { rowlimit: 1 },
