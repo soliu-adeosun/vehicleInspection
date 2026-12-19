@@ -151,17 +151,6 @@ MainApplication.DashboardComponent.pendingRequests = function () {
       val: "Pending",
     },
 
-    // {
-
-    //     operator: 'Eq',
-
-    //     field: 'PendingUserLogin',
-
-    //     type: 'Text',
-
-    //     val: CurrentUserProperties.email
-
-    // },
   ];
 
   if (
